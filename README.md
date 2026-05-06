@@ -1,5 +1,5 @@
 # 🎙 Pulse — Social Scheduler + AI Studio
-### Built for 4 GB RAM Chromebook · Slow internet friendly · 100% Free
+### Built for 4 GB RAM  · Slow internet friendly · 100% Free
 
 ---
 
@@ -7,7 +7,7 @@
 
 | Tool | RAM Used | Download | Notes |
 |------|----------|----------|-------|
-| **espeak** (TTS) | ~30 MB | 0 MB | Built into Linux — already on your Chromebook! |
+| **espeak** (TTS) | ~30 MB | 0 MB | Built into Linux —  |
 | **FFmpeg** (merge) | ~50 MB | ~20 MB | Standard Linux tool, tiny |
 | **Flask + APScheduler** | ~80 MB | ~5 MB | Lightweight Python web server |
 | **SQLite** (database) | ~5 MB | 0 MB | Built into Python |
