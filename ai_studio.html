@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse — AI Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700;900&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090f;--s1:#111118;--s2:#18181f;--s3:#22222c;--border:#2a2a38;--violet:#7c5cfc;--violet2:#a78bfa;--teal:#2dd4bf;--rose:#fb7185;--yellow:#fbbf24;--green:#34d399;--text:#e8e8f5;--muted:#55556b;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Fira Code',monospace;font-size:13px;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(124,92,252,.06) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
+.app{display:flex;height:100vh;position:relative;z-index:1}
+
+.sidebar{width:205px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:22px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Epilogue',sans-serif;font-size:28px;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,var(--violet),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;margin-top:3px}
+.nav{flex:1;padding:12px 8px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.3px;transition:.12s;margin-bottom:1px;text-transform:uppercase}
+.ni:hover{background:var(--s2);color:var(--text)}
+.ni.active{background:rgba(124,92,252,.12);color:var(--violet);border-left:2px solid var(--violet)}
+.ni-ico{font-size:13px;width:15px;text-align:center}
+.side-foot{padding:12px;border-top:1px solid var(--border)}
+.sys-wrap{background:var(--s2);border-radius:7px;padding:11px;margin-bottom:8px}
+.sys-ttl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.sys-row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:10px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--green)}.dot-no{background:var(--rose)}.dot-warn{background:var(--yellow)}
+.sys-lbl{color:var(--muted)}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(9,9,15,.88);backdrop-filter:blur(12px);flex-shrink:0}
+.page-h{font-family:'Epilogue',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.ai-chip{font-size:9px;background:var(--s2);border:1px solid var(--teal);color:var(--teal);padding:2px 8px;border-radius:99px;font-family:'Fira Code',monospace;letter-spacing:.5px}
+.topbar-r{display:flex;gap:8px;align-items:center}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pu 2s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+
+.studio-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:22px}
+.stab{padding:11px 18px;font-family:'Fira Code',monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;background:none;border:none;color:var(--muted);border-bottom:2px solid transparent;transition:.12s;position:relative;top:1px}
+.stab:hover{color:var(--text)}
+.stab.active{color:var(--violet);border-bottom-color:var(--violet);font-weight:500}
+.tab{display:none}.tab.active{display:block}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:7px;font-family:'Fira Code',monospace;font-size:11px;font-weight:500;cursor:pointer;border:none;transition:.12s;letter-spacing:.3px;text-transform:uppercase}
+.btn-v{background:var(--violet);color:#fff}.btn-v:hover{background:var(--violet2);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--violet);color:var(--violet)}
+.btn-teal{background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.2)}.btn-teal:hover{background:rgba(45,212,191,.18)}
+.btn-rose{background:rgba(251,113,133,.1);color:var(--rose);border:1px solid rgba(251,113,133,.2)}.btn-rose:hover{background:rgba(251,113,133,.18)}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card-h{font-family:'Epilogue',sans-serif;font-size:15px;font-weight:700;margin-bottom:3px}
+.card-sub{font-size:10px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+.fi,.ft,.fs{background:var(--s2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Fira Code',monospace;font-size:12px;padding:9px 11px;outline:none;transition:.12s;width:100%}
+.fi:focus,.ft:focus,.fs:focus{border-color:var(--violet)}
+.ft{resize:vertical;min-height:72px}
+.fs option{background:var(--s2)}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.info-box{background:rgba(45,212,191,.05);border:1px solid rgba(45,212,191,.14);border-radius:6px;padding:10px 13px;font-size:11px;color:var(--teal);line-height:1.6;margin-bottom:12px}
+.warn-box{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.14);border-radius:6px;padding:10px 13px;font-size:11px;color:var(--yellow);line-height:1.6;margin-bottom:12px}
+
+/* Pipeline */
+.pipe{display:flex;align-items:center;margin-bottom:20px;overflow-x:auto;padding-bottom:2px;gap:0}
+.ps{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 13px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);min-width:82px;flex-shrink:0}
+.ps.active{border-color:var(--violet);background:rgba(124,92,252,.07)}
+.ps.done{border-color:var(--teal);background:rgba(45,212,191,.07)}
+.ps.error{border-color:var(--rose);background:rgba(251,113,133,.07)}
+.ps-ico{font-size:17px}.ps-lbl{font-size:9px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.5px}
+.ps-stat{font-size:9px;font-weight:600;text-align:center}
+.ps.active .ps-stat{color:var(--violet)}.ps.done .ps-stat{color:var(--teal)}.ps.error .ps-stat{color:var(--rose)}
+.pa{font-size:13px;color:var(--border);padding:0 4px;flex-shrink:0}
+
+/* Voices */
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:320px;overflow-y:auto;padding:2px}
+.vc{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:10px;cursor:pointer;transition:.12s}
+.vc:hover{border-color:var(--violet)}
+.vc.sel{border-color:var(--violet);background:rgba(124,92,252,.07)}
+.vc.clone-v{border-color:rgba(45,212,191,.3)}
+.vc.clone-v.sel{border-color:var(--teal);background:rgba(45,212,191,.07)}
+.vc-n{font-weight:600;font-size:11px;margin-bottom:2px}
+.vc-m{font-size:9px;color:var(--muted)}
+.vc-badge{display:inline-block;font-size:8px;padding:1px 5px;border-radius:99px;margin-top:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.vb-lib{background:rgba(124,92,252,.15);color:var(--violet)}
+.vb-clone{background:rgba(45,212,191,.15);color:var(--teal)}
+
+/* B-roll */
+.broll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px}
+.bc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+.bc:hover{border-color:var(--violet);transform:translateY(-2px)}
+.bc.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(45,212,191,.2)}
+.bc-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--s2)}
+.bc-add{position:absolute;top:5px;right:5px;background:var(--violet);color:#fff;border:none;border-radius:3px;padding:2px 7px;font-size:9px;cursor:pointer;font-family:'Fira Code',monospace;font-weight:600;text-transform:uppercase}
+.bc-added{background:var(--green)!important}
+.bc-info{padding:8px}
+.bc-name{font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-meta{font-size:9px;color:var(--muted);margin-top:2px}
+
+/* Clone drop */
+.cdrop{border:2px dashed var(--border);border-radius:var(--r);padding:26px;text-align:center;cursor:pointer;transition:.2s;background:var(--s1)}
+.cdrop:hover,.cdrop.ov{border-color:var(--teal);background:rgba(45,212,191,.03)}
+.cdrop-ico{font-size:28px;margin-bottom:7px;opacity:.4;transition:.2s}
+.cdrop:hover .cdrop-ico{opacity:1}
+
+/* Progress */
+.loading-bar{height:3px;background:var(--s3);border-radius:2px;overflow:hidden;margin:10px 0}
+.loading-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--teal),var(--violet));background-size:200% 100%;animation:shim 1.4s infinite;width:100%}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.step-row{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:5px;font-size:11px;margin-bottom:5px}
+.sr-wait{background:var(--s2);color:var(--muted)}
+.sr-run{background:rgba(124,92,252,.08);color:var(--violet)}
+.sr-done{background:rgba(45,212,191,.08);color:var(--teal)}
+.sr-err{background:rgba(251,113,133,.08);color:var(--rose)}
+.sr-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* Result */
+.result-wrap{background:rgba(45,212,191,.04);border:1px solid rgba(45,212,191,.18);border-radius:var(--r);padding:18px;text-align:center}
+.result-video{width:100%;max-width:480px;border-radius:8px;margin:10px auto;display:block;border:1px solid var(--border)}
+.result-url{font-size:10px;color:var(--muted);word-break:break-all;background:var(--s2);padding:8px 11px;border-radius:5px;margin-top:8px;text-align:left}
+
+/* Slider styling */
+input[type=range]{accent-color:var(--violet);width:100%}
+
+/* Sel prev */
+.sel-prev{background:var(--s2);border:1px solid var(--violet);border-radius:6px;padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sel-th{width:46px;height:46px;border-radius:5px;background:var(--s3);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.sel-th img,.sel-th video{width:100%;height:100%;object-fit:cover}
+
+.kpill{display:inline-block;background:var(--s2);border:1px solid var(--border);border-radius:99px;padding:4px 11px;font-size:10px;cursor:pointer;margin:2px;transition:.12s}
+.kpill:hover{border-color:var(--violet);color:var(--violet)}
+.kpill.active{background:rgba(124,92,252,.1);border-color:var(--violet);color:var(--violet)}
+
+.toasts{position:fixed;bottom:18px;right:18px;z-index:9998;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:11px 15px;font-size:12px;min-width:250px;display:flex;align-items:center;gap:8px;animation:tsl .18s ease;box-shadow:0 8px 24px rgba(0,0,0,.7)}
+@keyframes tsl{from{transform:translateX(14px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--rose)}.toast.info{border-left:3px solid var(--teal)}
+.wc{font-size:10px;color:var(--muted);margin-top:4px;text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-mark">Pulse</div><div class="logo-sub">AI Studio</div></div>
+  <nav class="nav">
+    <div class="ni" onclick="window.location='/'"><span class="ni-ico">◈</span>Dashboard</div>
+    <div class="ni" onclick="window.location='/'"><span class="ni-ico">▣</span>Media</div>
+    <div class="ni" onclick="window.location='/'"><span class="ni-ico">◷</span>Schedule</div>
+    <div class="ni" onclick="window.location='/'"><span class="ni-ico">≡</span>All Posts</div>
+    <div class="ni" onclick="window.location='/'"><span class="ni-ico">◎</span>Accounts</div>
+    <div class="ni active"><span class="ni-ico">✦</span>AI Studio</div>
+  </nav>
+  <div class="side-foot">
+    <div class="sys-wrap">
+      <div class="sys-ttl">System Status</div>
+      <div id="sys-rows"><div style="color:var(--muted);font-size:10px">Checking...</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-h">✦ AI Studio <span class="ai-chip">Zero Download</span></div>
+    <div class="topbar-r">
+      <div class="live"><div class="live-dot"></div>Local</div>
+      <button class="btn btn-ghost btn-sm" onclick="loadStatus()">↻ Status</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="studio-tabs">
+      <button class="stab active" onclick="goTab('vo',this)">🎙 Voiceover</button>
+      <button class="stab" onclick="goTab('clone',this)">🔬 Voice Clone</button>
+      <button class="stab" onclick="goTab('broll',this)">🎬 B-Roll</button>
+    </div>
+
+    <!-- ═══ VOICEOVER ═══════════════════════════════════════════════ -->
+    <div class="tab active" id="tab-vo">
+      <div class="pipe">
+        <div class="ps" id="ps-v"><div class="ps-ico">🎬</div><div class="ps-lbl">Video</div><div class="ps-stat">—</div></div>
+        <div class="pa">→</div>
+        <div class="ps" id="ps-s"><div class="ps-ico">📝</div><div class="ps-lbl">Script</div><div class="ps-stat">—</div></div>
+        <div class="pa">→</div>
+        <div class="ps" id="ps-t"><div class="ps-ico">🗣</div><div class="ps-lbl">espeak</div><div class="ps-stat">—</div></div>
+        <div class="pa">→</div>
+        <div class="ps" id="ps-m"><div class="ps-ico">⚙</div><div class="ps-lbl">Merge</div><div class="ps-stat">—</div></div>
+        <div class="pa">→</div>
+        <div class="ps" id="ps-d"><div class="ps-ico">✅</div><div class="ps-lbl">Done</div><div class="ps-stat">—</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:14px">
+        <div>
+          <!-- Step 1: Video -->
+          <div class="card">
+            <div class="card-h">① Select Video</div>
+            <div id="vid-prev" style="display:none" class="sel-prev">
+              <div class="sel-th" id="vth"></div>
+              <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12px" id="vn">Video ready</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="clearVid()">Change</button>
+            </div>
+            <div id="vid-pick">
+              <div class="fg"><label class="fl">Video URL (Cloudinary or local /uploads/ path)</label>
+                <input class="fi" id="vo-url" placeholder="https://... or pick from library →" oninput="onUrl()">
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="openPicker()">📁 Pick from Library</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Script -->
+          <div class="card">
+            <div class="card-h">② Script</div>
+            <div class="form2">
+              <div class="fg"><label class="fl">Style</label>
+                <select class="fs" id="vo-style">
+                  <option value="professional">Professional</option>
+                  <option value="casual">Casual & Friendly</option>
+                  <option value="energetic">Energetic / Hype</option>
+                  <option value="tutorial">Tutorial</option>
+                  <option value="storytelling">Storytelling</option>
+                  <option value="news">News Presenter</option>
+                </select>
+              </div>
+              <div class="fg"><label class="fl">Language</label>
+                <select class="fs" id="vo-lang">
+                  <option>English</option><option>French</option><option>Spanish</option>
+                  <option>German</option><option>Portuguese</option><option>Arabic</option>
+                  <option>Twi</option><option>Hausa</option><option>Swahili</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg"><label class="fl">Video Description</label>
+              <textarea class="ft" id="vo-desc" placeholder="Describe what happens in your video..." rows="2"></textarea>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-gen" onclick="genScript()" style="margin-bottom:12px">✦ Auto-Generate Script</button>
+            <div id="ollama-info" class="warn-box" style="display:none">
+              ⚡ Ollama not running — using offline smart template (no download needed). To enable full AI: run <code style="background:rgba(255,255,255,.1);padding:1px 4px;border-radius:3px">ollama serve</code> then <code style="background:rgba(255,255,255,.1);padding:1px 4px;border-radius:3px">ollama pull tinyllama</code>
+            </div>
+            <div class="fg" style="position:relative">
+              <label class="fl">Script (edit freely)</label>
+              <textarea class="ft" id="vo-script" placeholder="Script appears here — or type it directly..." rows="6" oninput="updateWC()"></textarea>
+              <div class="wc" id="wc">0 words</div>
+            </div>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('vo-script').value='';updateWC()">✕ Clear</button>
+              <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('vo-script').value);toast('Copied!','info')">⎘ Copy</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Generate -->
+          <div class="card">
+            <div class="card-h">③ Generate Voiceover</div>
+            <div class="card-sub">Uses espeak — built into your Linux OS. Zero download. Zero cost. Instant generation.</div>
+            <div class="form2">
+              <div class="fg">
+                <label class="fl">Speed — <span id="rate-v">150</span> wpm</label>
+                <input type="range" min="80" max="260" step="5" value="150" id="vo-rate" oninput="document.getElementById('rate-v').textContent=this.value">
+              </div>
+              <div class="fg">
+                <label class="fl">Pitch — <span id="pitch-v">50</span></label>
+                <input type="range" min="0" max="99" step="1" value="50" id="vo-pitch" oninput="document.getElementById('pitch-v').textContent=this.value">
+              </div>
+            </div>
+            <div class="fg"><label class="fl">Audio Mix</label>
+              <select class="fs" id="vo-mode">
+                <option value="duck">Keep original at 15% + Voiceover at 100%</option>
+                <option value="replace">Replace original audio entirely</option>
+                <option value="mix">Mix both at full volume</option>
+                <option value="vo_only">Generate audio only (no video merge)</option>
+              </select>
+            </div>
+            <button class="btn btn-v" style="width:100%;justify-content:center;padding:13px;font-size:13px" id="btn-tts" onclick="genTTS()">🗣 Generate Voiceover (Local)</button>
+
+            <div id="audio-wrap" style="display:none;margin-top:12px">
+              <div style="background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:11px;display:flex;align-items:center;gap:10px">
+                <span>🎵</span><audio id="audio-el" controls style="flex:1;height:28px"></audio>
+                <button class="btn btn-teal btn-sm" id="btn-merge" onclick="doMerge()">⚙ Merge</button>
+              </div>
+            </div>
+            <div id="prog-wrap" style="display:none;margin-top:12px">
+              <div class="loading-bar"><div class="loading-fill"></div></div>
+              <div id="step-log"></div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="card" id="result-card" style="display:none">
+            <div class="card-h" style="color:var(--teal)">✅ Video Ready!</div>
+            <div class="result-wrap">
+              <video id="result-vid" controls class="result-video"></video>
+              <div class="result-url" id="result-url"></div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                <button class="btn btn-teal" onclick="addToLib()">+ Add to Library</button>
+                <a id="result-dl" class="btn btn-ghost" download>⬇ Download</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice panel -->
+        <div>
+          <div class="card" style="position:sticky;top:0">
+            <div class="card-h">🗣 Choose Voice</div>
+            <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">espeak Built-in Voices</div>
+            <div class="vgrid" id="vgrid">
+              <div style="grid-column:1/-1;color:var(--muted);font-size:11px;padding:12px;text-align:center">Loading...</div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+              <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">My Clones</div>
+              <button class="btn btn-ghost btn-sm" onclick="goTab('clone',document.querySelectorAll('.stab')[1])">+ New</button>
+            </div>
+            <div id="clone-vgrid"><div style="color:var(--muted);font-size:11px;padding:8px;text-align:center">No clones yet</div></div>
+            <div id="sel-v-wrap" style="display:none;margin-top:11px;padding:9px;background:rgba(124,92,252,.07);border:1px solid var(--violet);border-radius:6px">
+              <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Selected</div>
+              <div style="font-weight:600;font-size:12px" id="sel-v-name">—</div>
+              <div style="font-size:10px;color:var(--muted)" id="sel-v-type"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VOICE CLONING ══════════════════════════════════════════ -->
+    <div class="tab" id="tab-clone">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-h">🔬 Clone Your Voice</div>
+          <div class="card-sub">Upload a voice sample — the app analyses it and tunes espeak to match your voice characteristics.</div>
+          <div class="info-box">
+            ✅ <strong>Zero download, zero RAM cost.</strong><br>
+            Your sample is analysed locally to extract pitch and speed, then espeak is tuned to sound similar.<br><br>
+            💡 <strong>Tips:</strong><br>
+            • Quiet room, no echo or noise<br>
+            • Speak naturally for 30+ seconds<br>
+            • MP3 or WAV format
+          </div>
+          <div class="fg"><label class="fl">Clone Name</label><input class="fi" id="cl-name" placeholder="e.g. My Voice"></div>
+          <div class="fg"><label class="fl">Description (optional)</label><input class="fi" id="cl-desc" placeholder="e.g. Deep male, calm tone"></div>
+          <div class="fg"><label class="fl">Voice Sample</label>
+            <div class="cdrop" id="cdrop" onclick="document.getElementById('cl-file').click()">
+              <div class="cdrop-ico">🎤</div>
+              <div style="font-family:'Epilogue',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px">Drop voice recording here</div>
+              <div style="font-size:11px;color:var(--muted)">MP3, WAV, M4A · 30 sec minimum</div>
+              <div id="cl-fn" style="margin-top:7px;font-size:11px;color:var(--teal)"></div>
+            </div>
+            <input type="file" id="cl-file" accept="audio/*" style="display:none" onchange="onClFile(this)">
+          </div>
+          <div id="cl-audio-wrap" style="display:none;margin-bottom:12px"><audio id="cl-audio" controls style="width:100%"></audio></div>
+          <button class="btn btn-v" style="width:100%;justify-content:center;padding:12px" id="btn-clone" onclick="createClone()">🔬 Analyse & Save Clone</button>
+          <div id="cl-info" style="display:none;margin-top:10px" class="info-box">
+            ✓ Clone saved! <span id="cl-analysis"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-h">My Voice Clones</div>
+            <div id="my-clones"><div style="color:var(--muted);font-size:11px;padding:14px;text-align:center">No clones yet</div></div>
+          </div>
+          <div class="card">
+            <div class="card-h">🧪 Test Clone</div>
+            <div class="fg"><label class="fl">Select Clone</label><select class="fs" id="test-sel"><option value="">No clones yet</option></select></div>
+            <div class="fg"><label class="fl">Test Script</label><textarea class="ft" id="test-txt" placeholder="Type anything to hear it..." rows="4"></textarea></div>
+            <button class="btn btn-teal" style="width:100%;justify-content:center;padding:11px" onclick="testClone()">▶ Generate Test Audio</button>
+            <div id="test-out" style="margin-top:11px;background:var(--s2);border-radius:6px;padding:14px;min-height:48px;display:flex;align-items:center;justify-content:center">
+              <span style="color:var(--muted);font-size:11px">Test audio appears here</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ B-ROLL ════════════════════════════════════════════════ -->
+    <div class="tab" id="tab-broll">
+      <div class="info-box">🎬 Free b-roll from <strong>Pexels</strong>. All videos are free for commercial use. Requires internet + free Pexels API key in .env</div>
+      <div class="card">
+        <div class="card-h">Search B-Roll</div>
+        <div style="display:flex;gap:9px;margin-bottom:14px">
+          <input class="fi" id="br-q" placeholder="business meeting, technology, nature, Ghana market..." style="flex:1" onkeydown="if(event.key==='Enter')searchBroll()">
+          <select class="fs" id="br-orient" style="width:140px">
+            <option value="landscape">Landscape</option>
+            <option value="portrait">Portrait (Reels)</option>
+            <option value="square">Square</option>
+          </select>
+          <button class="btn btn-v" onclick="searchBroll()">Search</button>
+        </div>
+        <div class="card" style="background:var(--s2);margin-bottom:0">
+          <div class="card-h" style="font-size:13px">✦ Keyword Suggestions</div>
+          <div class="card-sub" style="margin-bottom:9px">Paste script → AI extracts b-roll keywords (works fully offline)</div>
+          <div style="display:flex;gap:8px">
+            <textarea class="ft" id="br-script" placeholder="Paste your script here..." rows="2" style="flex:1"></textarea>
+            <button class="btn btn-ghost" style="align-self:flex-end" onclick="suggestKW()">✦ Extract</button>
+          </div>
+          <div id="kw-list" style="margin-top:9px"></div>
+        </div>
+      </div>
+      <div id="broll-out"></div>
+      <div id="sel-br-panel" style="display:none;margin-top:14px">
+        <div class="card" style="border-color:rgba(45,212,191,.3)">
+          <div class="card-h" style="color:var(--teal)">Selected Clips</div>
+          <div id="sel-br-list"></div>
+          <div style="margin-top:12px"><button class="btn btn-teal" onclick="selBroll.forEach(v=>window.open(v.url,'_blank'))">⬇ Download All</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Media picker -->
+<div id="picker" style="position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:12px;width:90%;max-width:640px;max-height:80vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.8)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-family:'Epilogue',sans-serif;font-size:18px;font-weight:700">Pick Video</div>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('picker').style.display='none'">✕ Close</button>
+    </div>
+    <div id="picker-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let selVoice={id:null,isClone:false,cloneId:null};
+let curAudio='',curVideoUrl='',curMergedUrl='';
+let selBroll=[],stepEls=[];
+
+// ── Init ───────────────────────────────────────────────────────────────
+loadStatus();loadVoices();loadClones();
+
+function goTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='clone')loadClones();
+}
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');el.className=`toast ${type}`;
+  el.innerHTML=`<span>${{success:'✓',error:'✗',info:'ℹ'}[type]}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);setTimeout(()=>el.remove(),4500);
+}
+async function api(m,p,b){const o={method:m,headers:{'Content-Type':'application/json'}};if(b)o.body=JSON.stringify(b);return(await fetch('/api'+p,o)).json()}
+
+// ── System status ──────────────────────────────────────────────────────
+async function loadStatus(){
+  const s=await api('GET','/ai/status');
+  const rows=[
+    {k:'espeak',lbl:'espeak TTS (built-in voices)'},
+    {k:'ffmpeg',lbl:'FFmpeg (video merge)'},
+    {k:'ollama',lbl:'Ollama (AI scripts)'},
+    {k:'pexels_key',lbl:'Pexels API (b-roll)'},
+  ];
+  document.getElementById('sys-rows').innerHTML=rows.map(r=>`
+    <div class="sys-row">
+      <div class="dot ${s[r.k]?'dot-ok':'dot-no'}"></div>
+      <span class="sys-lbl">${r.lbl}</span>
+    </div>`).join('');
+  if(!s.ollama) document.getElementById('ollama-info').style.display='block';
+  else document.getElementById('ollama-info').style.display='none';
+}
+
+// ── Voices ─────────────────────────────────────────────────────────────
+async function loadVoices(){
+  const r=await api('GET','/ai/voices');
+  const g=document.getElementById('vgrid');
+  g.innerHTML=(r.voices||[]).map(v=>`
+    <div class="vc${selVoice.id===v.id?' sel':''}" onclick="pickVoice('${v.id}','${v.name.replace(/'/g,"\\'")}',false)">
+      <div class="vc-n">${v.name}</div>
+      <div class="vc-m">${v.language} · ${v.gender==='F'?'Female':'Male'}</div>
+      <span class="vc-badge vb-lib">espeak</span>
+    </div>`).join('');
+}
+
+async function loadClones(){
+  const r=await api('GET','/ai/clones');
+  const clones=r.clones||[];
+  const g=document.getElementById('clone-vgrid');
+  const mc=document.getElementById('my-clones');
+  const ts=document.getElementById('test-sel');
+
+  if(!clones.length){
+    g.innerHTML='<div style="color:var(--muted);font-size:11px;padding:8px;text-align:center">No clones yet</div>';
+    if(mc)mc.innerHTML='<div style="color:var(--muted);font-size:11px;padding:14px;text-align:center">No clones yet. Create one →</div>';
+    if(ts)ts.innerHTML='<option value="">No clones yet</option>';
+    return;
+  }
+  g.innerHTML=clones.map(c=>`
+    <div class="vc clone-v${selVoice.isClone&&selVoice.cloneId===c.id?' sel':''}" onclick="pickVoice('cv_${c.id}','${c.name.replace(/'/g,"\\'")}',true,'${c.id}')">
+      <div class="vc-n">🎙 ${c.name}</div>
+      <div class="vc-m">${c.description||'Cloned voice'}</div>
+      <span class="vc-badge vb-clone">Clone</span>
+    </div>`).join('');
+  if(mc)mc.innerHTML=clones.map(c=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:17px">🎙</span>
+      <div style="flex:1"><div style="font-weight:600;font-size:12px">${c.name}</div>
+        <div style="font-size:9px;color:var(--muted)">${c.description||''} · Rate: ${c.voice_rate} wpm</div></div>
+      <button class="btn btn-teal btn-sm" onclick="pickVoice('cv_${c.id}','${c.name.replace(/'/g,"\\'")}',true,'${c.id}');goTab('vo',document.querySelector('.stab'))">Use</button>
+      <button class="btn btn-rose btn-sm" onclick="deleteClone('${c.id}','${c.name.replace(/'/g,"\\'")}')">✕</button>
+    </div>`).join('');
+  if(ts)ts.innerHTML=clones.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function pickVoice(id,name,isClone,cloneId=null){
+  selVoice={id,name,isClone,cloneId};
+  document.querySelectorAll('.vc').forEach(c=>c.classList.remove('sel'));
+  document.querySelectorAll('.vc').forEach(c=>{if(c.getAttribute('onclick')?.includes(id))c.classList.add('sel')});
+  document.getElementById('sel-v-wrap').style.display='block';
+  document.getElementById('sel-v-name').textContent=name;
+  document.getElementById('sel-v-type').textContent=isClone?'🔬 Your cloned voice (espeak tuned)':'🗣 espeak built-in library';
+  toast('Voice: '+name,'info');
+}
+
+// ── Video ──────────────────────────────────────────────────────────────
+function onUrl(){const url=document.getElementById('vo-url').value.trim();if(url.startsWith('http')||url.startsWith('/'))setVid(url,'Custom URL')}
+function setVid(url,name){
+  curVideoUrl=url;
+  document.getElementById('vid-pick').style.display='none';
+  document.getElementById('vid-prev').style.display='flex';
+  document.getElementById('vth').innerHTML=`<video src="${url}" muted style="width:100%;height:100%;object-fit:cover"></video>`;
+  document.getElementById('vn').textContent=name;
+  setPStep('ps-v','done','Ready ✓');
+}
+function clearVid(){curVideoUrl='';document.getElementById('vid-pick').style.display='block';document.getElementById('vid-prev').style.display='none';document.getElementById('vo-url').value='';setPStep('ps-v','','—')}
+async function openPicker(){
+  document.getElementById('picker').style.display='flex';
+  const media=await api('GET','/media');
+  const g=document.getElementById('picker-grid');
+  const vids=media.filter(m=>m.media_type==='video');
+  if(!vids.length){g.innerHTML='<div style="color:var(--muted);padding:16px">No videos yet.</div>';return}
+  g.innerHTML=vids.map(m=>{const src=m.cloudinary_url||('/uploads/'+m.filename);
+    return`<div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.12s" onclick="setVid('${src}','${m.original_name}');document.getElementById('picker').style.display='none'">
+      <video src="${src}" muted style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block"></video>
+      <div style="padding:7px;font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.original_name}</div></div>`;}).join('');
+}
+document.getElementById('picker').addEventListener('click',e=>{if(e.target===e.currentTarget)e.target.style.display='none'});
+
+// ── Script ─────────────────────────────────────────────────────────────
+async function genScript(){
+  const desc=document.getElementById('vo-desc').value.trim();
+  if(!desc){toast('Describe your video first','error');return}
+  const btn=document.getElementById('btn-gen');btn.disabled=true;btn.textContent='✦ Thinking...';
+  setPStep('ps-s','active','...');
+  const r=await api('POST','/ai/script',{description:desc,style:document.getElementById('vo-style').value,language:document.getElementById('vo-lang').value});
+  btn.disabled=false;btn.textContent='✦ Auto-Generate Script';
+  if(r.ok){
+    document.getElementById('vo-script').value=r.script;updateWC();
+    setPStep('ps-s','done','Ready ✓');
+    const isOllama=r.source?.includes('ollama');
+    toast('Script: '+(isOllama?'Generated by Ollama ✦':'Smart offline template'),'success');
+    document.getElementById('ollama-info').style.display=isOllama?'none':'block';
+  } else {setPStep('ps-s','error','Failed');toast('Script gen failed','error')}
+}
+function updateWC(){const w=document.getElementById('vo-script').value.trim().split(/\s+/).filter(Boolean).length;document.getElementById('wc').textContent=w+' words'}
+
+// ── TTS ────────────────────────────────────────────────────────────────
+async function genTTS(){
+  const script=document.getElementById('vo-script').value.trim();
+  if(!script){toast('Write or generate a script first','error');return}
+  if(!selVoice.id){toast('Select a voice →','error');return}
+  const btn=document.getElementById('btn-tts');btn.disabled=true;btn.textContent='⏳ Generating...';
+  showProg(true);addStep('Running espeak (local, instant)...','run');
+  setPStep('ps-t','active','Running...');
+
+  let r;
+  if(selVoice.isClone){
+    r=await api('POST','/ai/clones/'+selVoice.cloneId+'/tts',{script});
+  } else {
+    r=await api('POST','/ai/tts',{script,voice_id:selVoice.id,
+      rate:parseInt(document.getElementById('vo-rate').value),
+      pitch:parseInt(document.getElementById('vo-pitch').value)});
+  }
+
+  btn.disabled=false;btn.textContent='🗣 Generate Voiceover (Local)';
+  if(r.ok){
+    curAudio=r.audio_path;
+    updateStep(0,'done','✓ Audio generated instantly!');
+    setPStep('ps-t','done','Done ✓');
+    const wrap=document.getElementById('audio-wrap');
+    wrap.style.display='block';
+    document.getElementById('audio-el').src='/uploads/'+r.filename;
+    toast('Voiceover ready! (espeak)','success');
+    if(document.getElementById('vo-mode').value==='vo_only'){setPStep('ps-m','done','Skipped');setPStep('ps-d','done','✓')}
+  } else {
+    updateStep(0,'err','✗ '+r.error);
+    setPStep('ps-t','error','Failed');
+    toast('TTS failed. Is espeak installed? Run: sudo apt install espeak','error');
+  }
+}
+
+async function doMerge(){
+  if(!curVideoUrl){toast('Select a video first','error');return}
+  if(!curAudio){toast('Generate voiceover first','error');return}
+  const btn=document.getElementById('btn-merge');btn.disabled=true;btn.textContent='⏳ Merging...';
+  addStep('Running FFmpeg merge (local)...','run');
+  setPStep('ps-m','active','Merging...');
+  const audioFile=curAudio.split('/').pop();
+  const r=await api('POST','/ai/merge',{video_url:curVideoUrl,audio_path:audioFile,mode:document.getElementById('vo-mode').value});
+  btn.disabled=false;btn.textContent='⚙ Merge';
+  if(r.ok){
+    updateStep(stepEls.length-1,'done','✓ Merged with FFmpeg!');
+    setPStep('ps-m','done','Done ✓');setPStep('ps-d','done','✓ Ready!');
+    curMergedUrl=r.cloudinary_url||('/uploads/'+r.filename);
+    showResult(curMergedUrl);toast('Video ready! 🎉','success');
+  } else {
+    updateStep(stepEls.length-1,'err','✗ '+r.error);
+    setPStep('ps-m','error','Failed');
+    toast('Merge failed. Is FFmpeg installed? sudo apt install ffmpeg','error');
+  }
+}
+
+function showProg(s){document.getElementById('prog-wrap').style.display=s?'block':'none';if(s){document.getElementById('step-log').innerHTML='';stepEls=[]}}
+function addStep(msg,t='wait'){const el=document.createElement('div');el.className=`step-row sr-${t}`;el.innerHTML=`<div class="sr-dot"></div><span>${msg}</span>`;document.getElementById('step-log').appendChild(el);stepEls.push(el)}
+function updateStep(i,t,msg){if(stepEls[i]){stepEls[i].className=`step-row sr-${t}`;stepEls[i].innerHTML=`<div class="sr-dot"></div><span>${msg}</span>`}}
+function setPStep(id,state,lbl){const el=document.getElementById(id);if(!el)return;el.className='ps'+(state?' '+state:'');el.querySelector('.ps-stat').textContent=lbl}
+function showResult(url){
+  const c=document.getElementById('result-card');c.style.display='block';
+  document.getElementById('result-vid').src=url;document.getElementById('result-url').textContent=url;
+  document.getElementById('result-dl').href=url;c.scrollIntoView({behavior:'smooth'});
+}
+async function addToLib(){
+  const fn='vo_'+Date.now()+'.mp4';
+  const r=await fetch('/api/media/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:fn,original_name:fn,media_type:'video'})});
+  if((await r.json()).ok)toast('Added to library!','success');
+}
+
+// ── Voice Cloning ──────────────────────────────────────────────────────
+function onClFile(inp){
+  const f=inp.files[0];if(!f)return;
+  document.getElementById('cl-fn').textContent='✓ '+f.name;
+  document.getElementById('cl-audio-wrap').style.display='block';
+  document.getElementById('cl-audio').src=URL.createObjectURL(f);
+  document.getElementById('cdrop').classList.add('ov');
+}
+async function createClone(){
+  const name=document.getElementById('cl-name').value.trim();
+  const file=document.getElementById('cl-file').files[0];
+  if(!name){toast('Enter a name','error');return}
+  if(!file){toast('Upload a voice sample first','error');return}
+  const btn=document.getElementById('btn-clone');btn.disabled=true;btn.textContent='Analysing...';
+  const fd=new FormData();
+  fd.append('name',name);fd.append('description',document.getElementById('cl-desc').value.trim());fd.append('file',file);
+  const r=await fetch('/api/ai/clones',{method:'POST',body:fd}).then(r=>r.json());
+  btn.disabled=false;btn.textContent='🔬 Analyse & Save Clone';
+  if(r.ok){
+    toast(`"${name}" clone saved!`,'success');
+    const info=document.getElementById('cl-info');const analysis=document.getElementById('cl-analysis');
+    info.style.display='block';
+    analysis.textContent=`Pitch: ${r.pitch} · Rate: ${r.rate} wpm · Duration: ${r.sample_duration}s`;
+    loadClones();loadVoices();
+  } else toast('Failed: '+r.error,'error');
+}
+async function deleteClone(id,name){
+  if(!confirm('Delete clone "'+name+'"?'))return;
+  const r=await api('DELETE','/ai/clones/'+id);
+  if(r.ok){toast(name+' deleted','info');loadClones()}else toast('Delete failed','error');
+}
+async function testClone(){
+  const cid=document.getElementById('test-sel').value;
+  const txt=document.getElementById('test-txt').value.trim();
+  if(!cid||!txt){toast('Select a clone and enter text','error');return}
+  const out=document.getElementById('test-out');
+  out.innerHTML='<div class="loading-bar" style="width:100%;margin:0"><div class="loading-fill"></div></div>';
+  const r=await api('POST','/ai/clones/'+cid+'/tts',{script:txt});
+  if(r.ok){out.innerHTML=`<audio controls src="/uploads/${r.filename}" style="width:100%"></audio>`;toast('Test done!','success')}
+  else{out.innerHTML=`<div style="color:var(--rose);font-size:11px">Failed: ${r.error}</div>`}
+}
+
+// ── B-Roll ─────────────────────────────────────────────────────────────
+async function searchBroll(){
+  const q=document.getElementById('br-q').value.trim();if(!q){toast('Enter search term','error');return}
+  const orient=document.getElementById('br-orient').value;
+  const el=document.getElementById('broll-out');
+  el.innerHTML='<div class="loading-bar"><div class="loading-fill"></div></div><div style="font-size:11px;color:var(--muted);margin-top:5px">Searching Pexels...</div>';
+  const r=await fetch(`/api/ai/broll?q=${encodeURIComponent(q)}&n=9&orient=${orient}`).then(r=>r.json());
+  if(!r.ok){el.innerHTML=`<div style="color:var(--rose);font-size:12px;padding:14px;background:var(--s1);border-radius:var(--r);border:1px solid var(--border)">${r.error}</div>`;return}
+  el.innerHTML=`<div class="card">
+    <div class="card-h">Results: "${q}" <span style="font-size:11px;color:var(--muted)">${(r.total||0).toLocaleString()} total</span></div>
+    <div class="broll-grid">
+      ${r.videos.map(v=>`
+        <div class="bc${selBroll.find(s=>s.id===v.id)?' sel':''}" id="bc-${v.id}">
+          <img class="bc-thumb" src="${v.thumb}" alt="" loading="lazy">
+          <button class="bc-add${selBroll.find(s=>s.id===v.id)?' bc-added':''}" onclick="togBroll(event,${JSON.stringify(v).replace(/"/g,'&quot;')})">
+            ${selBroll.find(s=>s.id===v.id)?'✓':'+ Add'}
+          </button>
+          <div class="bc-info">
+            <div class="bc-name">${v.author}</div>
+            <div class="bc-meta">${v.duration}s · ${v.quality} · ${v.w}×${v.h}</div>
+            <a href="${v.pexels}" target="_blank" style="font-size:9px;color:var(--violet)">View on Pexels ↗</a>
+          </div>
+        </div>`).join('')}
+    </div></div>`;
+}
+function togBroll(e,v){
+  e.stopPropagation();const btn=e.target;
+  const idx=selBroll.findIndex(s=>s.id===v.id);
+  if(idx>=0){selBroll.splice(idx,1);btn.textContent='+ Add';btn.classList.remove('bc-added');document.getElementById('bc-'+v.id)?.classList.remove('sel')}
+  else{selBroll.push(v);btn.textContent='✓';btn.classList.add('bc-added');document.getElementById('bc-'+v.id)?.classList.add('sel')}
+  updBroll();
+}
+function updBroll(){
+  const panel=document.getElementById('sel-br-panel');const list=document.getElementById('sel-br-list');
+  if(!selBroll.length){panel.style.display='none';return}
+  panel.style.display='block';
+  list.innerHTML=selBroll.map((v,i)=>`
+    <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <img src="${v.thumb}" style="width:56px;height:32px;object-fit:cover;border-radius:3px">
+      <div style="flex:1"><div style="font-size:11px;font-weight:500">${v.author}</div><div style="font-size:9px;color:var(--muted)">${v.duration}s · ${v.quality}</div></div>
+      <a href="${v.url}" target="_blank" class="btn btn-ghost btn-sm">⬇</a>
+      <button class="btn btn-rose btn-sm" onclick="selBroll.splice(${i},1);updBroll()">✕</button>
+    </div>`).join('');
+}
+async function suggestKW(){
+  const script=document.getElementById('br-script').value.trim();if(!script){toast('Paste script first','error');return}
+  const el=document.getElementById('kw-list');el.innerHTML='<div class="loading-bar"><div class="loading-fill"></div></div>';
+  const r=await api('POST','/ai/broll/keywords',{script});
+  if(!r.ok){el.innerHTML='';return}
+  el.innerHTML='<div style="font-size:9px;color:var(--muted);margin-bottom:5px">Click to search:</div>'+(r.keywords||[]).map(k=>`<span class="kpill" onclick="searchFromKW('${k}')">${k}</span>`).join('');
+}
+function searchFromKW(kw){
+  document.getElementById('br-q').value=kw;
+  document.querySelectorAll('.kpill').forEach(p=>p.classList.toggle('active',p.textContent.trim()===kw));
+  searchBroll();
+}
+</script>
+</body>
+</html>

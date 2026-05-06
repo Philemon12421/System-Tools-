@@ -1,0 +1,10 @@
+# requirements.txt — All lightweight, 4GB RAM safe
+flask==3.0.0
+apscheduler==3.10.4
+requests==2.31.0
+werkzeug==3.0.1
+python-dotenv==1.0.0
+# pyttsx3==2.90   # optional helper library (uses espeak under the hood)
+
+# Optional cloud storage (only if you want Cloudinary backup)
+# pip install cloudinary

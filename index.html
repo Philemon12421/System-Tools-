@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse — Social Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700;900&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090f;--s1:#111118;--s2:#18181f;--s3:#22222c;--border:#2a2a38;
+  --violet:#7c5cfc;--violet2:#a78bfa;--teal:#2dd4bf;--rose:#fb7185;
+  --yellow:#fbbf24;--green:#34d399;--text:#e8e8f5;--muted:#55556b;--r:10px;
+  --yt:#ff0000;--ig:#e1306c;--fb:#1877f2;--tt:#69c9d0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Fira Code',monospace;font-size:13px;overflow:hidden}
+
+/* subtle dot grid */
+body::before{content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle,rgba(124,92,252,.06) 1px,transparent 1px);
+  background-size:28px 28px;pointer-events:none;z-index:0}
+
+.app{display:flex;height:100vh;position:relative;z-index:1}
+
+/* ── Sidebar ── */
+.sidebar{width:205px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:22px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Epilogue',sans-serif;font-size:28px;font-weight:900;letter-spacing:-1.5px;
+  background:linear-gradient(135deg,var(--violet),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;margin-top:3px}
+.nav{flex:1;padding:12px 8px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.3px;transition:.12s;margin-bottom:1px;text-transform:uppercase}
+.ni:hover{background:var(--s2);color:var(--text)}
+.ni.active{background:rgba(124,92,252,.12);color:var(--violet);border-left:2px solid var(--violet)}
+.ni-ico{font-size:13px;width:15px;text-align:center}
+.ni-pill{font-size:8px;background:var(--teal);color:#000;padding:1px 5px;border-radius:99px;font-weight:700;margin-left:auto}
+.side-foot{padding:12px;border-top:1px solid var(--border)}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.sc{background:var(--s2);border-radius:6px;padding:8px;text-align:center}
+.sc-v{font-family:'Epilogue',sans-serif;font-size:22px;font-weight:900;color:var(--violet);line-height:1}
+.sc-l{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(9,9,15,.88);backdrop-filter:blur(12px);flex-shrink:0}
+.page-h{font-family:'Epilogue',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.topbar-r{display:flex;gap:8px;align-items:center}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pu 2s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+.tab{display:none}.tab.active{display:block}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:7px;font-family:'Fira Code',monospace;font-size:11px;font-weight:500;cursor:pointer;border:none;transition:.12s;letter-spacing:.3px;text-transform:uppercase}
+.btn-v{background:var(--violet);color:#fff}.btn-v:hover{background:var(--violet2);transform:translateY(-1px);box-shadow:0 4px 18px rgba(124,92,252,.4)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--violet);color:var(--violet)}
+.btn-teal{background:rgba(45,212,191,.1);color:var(--teal);border:1px solid rgba(45,212,191,.2)}.btn-teal:hover{background:rgba(45,212,191,.18)}
+.btn-rose{background:rgba(251,113,133,.1);color:var(--rose);border:1px solid rgba(251,113,133,.2)}.btn-rose:hover{background:rgba(251,113,133,.18)}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+
+/* ── Cards ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card-h{font-family:'Epilogue',sans-serif;font-size:15px;font-weight:700;margin-bottom:3px}
+.card-sub{font-size:10px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+
+/* ── Forms ── */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+.fi,.ft,.fs{background:var(--s2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Fira Code',monospace;font-size:12px;padding:9px 11px;outline:none;transition:.12s;width:100%}
+.fi:focus,.ft:focus,.fs:focus{border-color:var(--violet)}
+.ft{resize:vertical;min-height:72px}
+.fs option{background:var(--s2)}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── Drop zone ── */
+.dz{border:2px dashed var(--border);border-radius:var(--r);padding:44px;text-align:center;cursor:pointer;transition:.2s;background:var(--s1)}
+.dz:hover,.dz.ov{border-color:var(--violet);background:rgba(124,92,252,.04)}
+.dz-ico{font-size:36px;margin-bottom:10px;opacity:.35;transition:.2s}
+.dz:hover .dz-ico{opacity:1}
+.dz-h{font-family:'Epilogue',sans-serif;font-size:16px;font-weight:700;margin-bottom:5px}
+.dz-s{font-size:11px;color:var(--muted)}
+.upbar{height:3px;background:var(--s3);border-radius:2px;margin-top:14px;max-width:260px;margin-left:auto;margin-right:auto;display:none}
+.upfill{height:100%;background:linear-gradient(90deg,var(--violet),var(--teal));border-radius:2px;width:0%;transition:.15s}
+
+/* ── Media grid ── */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.mc{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.15s;position:relative}
+.mc:hover{border-color:var(--violet);transform:translateY(-2px)}
+.mc.sel{border-color:var(--violet);box-shadow:0 0 0 2px rgba(124,92,252,.28)}
+.mthumb{width:100%;aspect-ratio:16/9;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.mthumb img,.mthumb video{width:100%;height:100%;object-fit:cover}
+.mbadge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.75);color:#fff;font-size:8px;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
+.mdel{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.75);color:var(--rose);border:none;border-radius:3px;width:20px;height:20px;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:10px}
+.mc:hover .mdel{display:flex}
+.minfo{padding:8px}
+.mname{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.mmeta{font-size:9px;color:var(--muted);margin-top:2px}
+
+/* ── Platform toggles ── */
+.plat-row{display:flex;gap:7px;flex-wrap:wrap}
+.ptog{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:.15s;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.3px;user-select:none}
+.ptog input{display:none}
+.ptog:hover{border-color:var(--violet)}
+.ptog.yt:has(input:checked){border-color:var(--yt);background:rgba(255,0,0,.08);color:var(--yt)}
+.ptog.ig:has(input:checked){border-color:var(--ig);background:rgba(225,48,108,.08);color:var(--ig)}
+.ptog.fb:has(input:checked){border-color:var(--fb);background:rgba(24,119,242,.08);color:var(--fb)}
+.ptog.tt:has(input:checked){border-color:var(--tt);background:rgba(105,201,208,.08);color:var(--tt)}
+
+/* ── Sched tabs ── */
+.sched-tabs{display:flex;gap:6px;margin-bottom:14px}
+.stab{padding:7px 13px;border-radius:5px;border:1px solid var(--border);font-size:10px;cursor:pointer;background:transparent;color:var(--muted);font-family:'Fira Code',monospace;transition:.12s;text-transform:uppercase}
+.stab.active{background:var(--violet);border-color:var(--violet);color:#fff;font-weight:600}
+
+/* ── Posts table ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 10px;border-bottom:1px solid rgba(42,42,56,.6);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.spill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:9px;font-weight:600;text-transform:uppercase}
+.sp-pending{background:rgba(251,191,36,.1);color:var(--yellow)}
+.sp-publishing{background:rgba(45,212,191,.1);color:var(--teal)}
+.sp-published{background:rgba(52,211,153,.1);color:var(--green)}
+.sp-failed{background:rgba(251,113,133,.1);color:var(--rose)}
+.sp-partial{background:rgba(251,191,36,.1);color:var(--yellow)}
+.ppill{font-size:8px;padding:2px 6px;border-radius:3px;font-weight:600;text-transform:uppercase;display:inline-block;margin:1px}
+.pp-youtube{background:rgba(255,0,0,.12);color:var(--yt)}
+.pp-instagram{background:rgba(225,48,108,.12);color:var(--ig)}
+.pp-facebook{background:rgba(24,119,242,.12);color:var(--fb)}
+.pp-tiktok{background:rgba(105,201,208,.12);color:var(--tt)}
+
+/* ── Dash stat cards ── */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.dc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.dc::after{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.06}
+.dc-v::after{background:var(--violet)}.dc-t::after{background:var(--teal)}
+.dc-g::after{background:var(--green)}.dc-y::after{background:var(--yellow)}
+.dc-val{font-family:'Epilogue',sans-serif;font-size:42px;font-weight:900;line-height:1;margin-bottom:4px}
+.dc-v .dc-val{color:var(--violet)}.dc-t .dc-val{color:var(--teal)}
+.dc-g .dc-val{color:var(--green)}.dc-y .dc-val{color:var(--yellow)}
+.dc-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+
+/* ── Accounts ── */
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.acc-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:.15s}
+.acc-card.connected{border-color:rgba(52,211,153,.35)}
+.acc-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.acc-logo{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--s3)}
+.acc-name{font-family:'Epilogue',sans-serif;font-size:15px;font-weight:700}
+.acc-st{font-size:10px;color:var(--muted);margin-top:1px}
+.acc-st.on{color:var(--green)}
+
+/* ── Selected media preview ── */
+.sel-prev{background:var(--s2);border:1px solid var(--violet);border-radius:7px;padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sel-th{width:46px;height:46px;border-radius:5px;background:var(--s3);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.sel-th img,.sel-th video{width:100%;height:100%;object-fit:cover}
+
+/* ── Queue ── */
+.qi{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)}
+.qn{font-family:'Epilogue',sans-serif;font-size:20px;font-weight:900;color:var(--s3);width:22px}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(5px);z-index:1000;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border);border-radius:14px;width:90%;max-width:460px;max-height:88vh;overflow-y:auto;padding:26px;animation:up .18s ease;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-h{font-family:'Epilogue',sans-serif;font-size:22px;font-weight:900;margin-bottom:3px}
+.modal-sub{font-size:11px;color:var(--muted);margin-bottom:20px;line-height:1.5}
+.modal-x{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
+
+/* ── Info boxes ── */
+.info-box{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.15);border-radius:6px;padding:10px 13px;font-size:11px;color:var(--teal);line-height:1.6;margin-bottom:12px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.cron-hint{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.6}
+.cron-hint code{background:var(--s3);padding:1px 4px;border-radius:3px}
+
+/* ── Toast ── */
+.toasts{position:fixed;bottom:18px;right:18px;z-index:9998;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:11px 15px;font-size:12px;min-width:250px;display:flex;align-items:center;gap:8px;animation:tsl .18s ease;box-shadow:0 8px 24px rgba(0,0,0,.7)}
+@keyframes tsl{from{transform:translateX(14px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--rose)}.toast.info{border-left:3px solid var(--teal)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-mark">Pulse</div><div class="logo-sub">Social Scheduler</div></div>
+  <nav class="nav">
+    <div class="ni active" onclick="go('dash')"><span class="ni-ico">◈</span>Dashboard</div>
+    <div class="ni" onclick="go('media')"><span class="ni-ico">▣</span>Media</div>
+    <div class="ni" onclick="go('schedule')"><span class="ni-ico">◷</span>Schedule</div>
+    <div class="ni" onclick="go('posts')"><span class="ni-ico">≡</span>All Posts</div>
+    <div class="ni" onclick="go('accounts')"><span class="ni-ico">◎</span>Accounts</div>
+    <div class="ni" onclick="window.location='/studio'"><span class="ni-ico">✦</span>AI Studio<span class="ni-pill">FREE</span></div>
+  </nav>
+  <div class="side-foot">
+    <div class="srow">
+      <div class="sc"><div class="sc-v" id="s-m">0</div><div class="sc-l">Files</div></div>
+      <div class="sc"><div class="sc-v" id="s-p">0</div><div class="sc-l">Pending</div></div>
+    </div>
+    <button class="btn btn-v btn-sm" style="width:100%;justify-content:center" onclick="window.location='/studio'">✦ AI Studio</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-h" id="page-h">Dashboard</div>
+    <div class="topbar-r">
+      <div class="live"><div class="live-dot"></div>Live</div>
+      <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻</button>
+      <button class="btn btn-v btn-sm" onclick="go('schedule')">+ New Post</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="tab active" id="tab-dash">
+      <div class="dash-grid">
+        <div class="dc dc-v"><div class="dc-val" id="d-m">0</div><div class="dc-lbl">Media Files</div></div>
+        <div class="dc dc-t"><div class="dc-val" id="d-p">0</div><div class="dc-lbl">Total Posts</div></div>
+        <div class="dc dc-g"><div class="dc-val" id="d-pub">0</div><div class="dc-lbl">Published</div></div>
+        <div class="dc dc-y"><div class="dc-val" id="d-pend">0</div><div class="dc-lbl">Pending</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card"><div class="card-h">Recent Posts</div><div id="dash-recent"></div></div>
+        <div class="card"><div class="card-h">Platform Status</div><div id="dash-plats"></div></div>
+      </div>
+    </div>
+
+    <!-- MEDIA -->
+    <div class="tab" id="tab-media">
+      <div class="dz" id="dz" onclick="document.getElementById('fin').click()">
+        <div class="dz-ico">⬆</div>
+        <div class="dz-h">Drop files to upload</div>
+        <div class="dz-s">MP4 · MOV · AVI · WEBM · JPG · PNG · GIF · Max 500 MB</div>
+        <div class="upbar" id="upbar"><div class="upfill" id="upfill"></div></div>
+      </div>
+      <input type="file" id="fin" accept="video/*,image/*" multiple style="display:none">
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="tab" id="tab-schedule">
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:14px">
+        <div>
+          <div class="card">
+            <div class="card-h">Create Post</div>
+            <div id="sel-prev" style="display:none" class="sel-prev">
+              <div class="sel-th" id="sel-th"></div>
+              <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12px" id="sel-fn"></div><div style="font-size:10px;color:var(--muted)" id="sel-fm"></div></div>
+              <button class="btn btn-ghost btn-sm" onclick="clearSel()">Change</button>
+            </div>
+            <div id="media-pick">
+              <div class="info-box">⬆ Upload a file first, then pick it below</div>
+              <div class="mgrid" id="sched-mg" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="fg"><label class="fl">Title (YouTube only)</label><input class="fi" id="p-title" placeholder="Video title..."></div>
+            <div class="fg"><label class="fl">Caption *</label><textarea class="ft" id="p-cap" placeholder="Your caption..." rows="4"></textarea></div>
+            <div class="fg"><label class="fl">Hashtags</label><input class="fi" id="p-tags" placeholder="#viral #fyp #trending"></div>
+            <div class="divider"></div>
+            <div class="fg">
+              <label class="fl">Post To</label>
+              <div class="plat-row">
+                <label class="ptog yt"><input type="checkbox" value="youtube">▶ YouTube</label>
+                <label class="ptog ig"><input type="checkbox" value="instagram">📸 Instagram</label>
+                <label class="ptog fb"><input type="checkbox" value="facebook">👤 Facebook</label>
+                <label class="ptog tt"><input type="checkbox" value="tiktok">🎵 TikTok</label>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <label class="fl" style="display:block;margin-bottom:9px">Schedule Type</label>
+            <div class="sched-tabs">
+              <button class="stab active" onclick="setSched('datetime',this)">📅 Date & Time</button>
+              <button class="stab" onclick="setSched('recurring',this)">🔁 Recurring</button>
+              <button class="stab" onclick="setSched('queue',this)">📋 Queue</button>
+            </div>
+            <div id="sc-dt"><div class="fg"><label class="fl">Date & Time</label><input class="fi" type="datetime-local" id="p-dt"></div></div>
+            <div id="sc-rec" style="display:none">
+              <div class="fg"><label class="fl">Cron Expression</label>
+                <input class="fi" id="p-cron" placeholder="0 9 * * 1">
+                <div class="cron-hint"><code>0 9 * * *</code> daily 9am · <code>0 18 * * 5</code> every Fri 6pm · <code>0 12 * * 1,3,5</code> Mon/Wed/Fri noon</div>
+              </div>
+            </div>
+            <div id="sc-q" style="display:none"><div class="info-box">Post added to queue. Press "Run Queue Now" when ready.</div></div>
+            <div class="divider"></div>
+            <button class="btn btn-v" style="width:100%;justify-content:center;padding:13px;font-size:13px" onclick="submitPost()">🚀 Schedule Post</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="position:sticky;top:0">
+            <div class="card-h">Queue</div>
+            <div id="q-list" style="min-height:50px"></div>
+            <div class="divider"></div>
+            <button class="btn btn-teal" style="width:100%;justify-content:center" onclick="runQueue()">▶ Run Queue Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL POSTS -->
+    <div class="tab" id="tab-posts">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-h" style="margin-bottom:0">All Posts</div>
+          <select class="fs" style="width:130px;padding:6px 10px" id="f-st" onchange="loadPosts()">
+            <option value="">All Status</option><option value="pending">Pending</option>
+            <option value="published">Published</option><option value="failed">Failed</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl">
+            <thead><tr><th>Media</th><th>Caption</th><th>Platforms</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="posts-body"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">No posts yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div class="tab" id="tab-accounts">
+      <div class="info-box" style="margin-bottom:18px">🔑 Tokens are stored locally in SQLite on your Chromebook. See README.md for how to get them free.</div>
+      <div class="acc-grid" id="acc-grid"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="overlay" id="acc-modal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div class="modal-h" id="m-h">Connect</div>
+    <div class="modal-sub" id="m-sub"></div>
+    <div id="m-body"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+let selId=null,selData=null,schedType='datetime',allMedia=[],connAccs={};
+const TITLES={dash:'Dashboard',media:'Media Library',schedule:'Schedule Post',posts:'All Posts',accounts:'Accounts'};
+function go(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  document.querySelectorAll('.ni').forEach(x=>{if(x.textContent.trim().toLowerCase().startsWith(TITLES[n].toLowerCase().split(' ')[0]))x.classList.add('active')});
+  document.getElementById('page-h').textContent=TITLES[n];
+  if(n==='media')loadMedia();if(n==='posts')loadPosts();if(n==='accounts')loadAccounts();
+  if(n==='schedule'){loadSchedMedia();loadQueue()}if(n==='dash')loadDash();
+}
+async function api(m,p,b){const o={method:m,headers:{'Content-Type':'application/json'}};if(b)o.body=JSON.stringify(b);return(await fetch('/api'+p,o)).json()}
+function toast(msg,type='info'){const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=`<span>${{success:'✓',error:'✗',info:'ℹ'}[type]}</span><span>${msg}</span>`;document.getElementById('toasts').appendChild(el);setTimeout(()=>el.remove(),4000)}
+
+async function loadStats(){
+  const s=await api('GET','/stats');
+  document.getElementById('d-m').textContent=s.media||0;document.getElementById('d-p').textContent=s.posts||0;
+  document.getElementById('d-pub').textContent=s.published||0;document.getElementById('d-pend').textContent=s.pending||0;
+  document.getElementById('s-m').textContent=s.media||0;document.getElementById('s-p').textContent=s.pending||0;return s;
+}
+async function loadDash(){
+  const s=await loadStats();
+  const[posts,accs]=await Promise.all([api('GET','/posts'),api('GET','/accounts')]);
+  connAccs={};accs.forEach(a=>connAccs[a.platform]=a);
+  const rp=document.getElementById('dash-recent');
+  if(!posts.length){rp.innerHTML='<div style="color:var(--muted);font-size:11px;padding:10px 0">No posts yet</div>'}
+  else rp.innerHTML=posts.slice(0,5).map(p=>`<div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)">
+    <span style="font-size:15px">${p.media_type==='video'?'🎬':'🖼'}</span>
+    <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.original_name}</div>
+    <div style="font-size:10px;color:var(--muted)">${(p.caption||'').slice(0,36)}...</div></div>
+    <span class="spill sp-${p.status}">${p.status}</span></div>`).join('');
+  const PLATS=[{id:'youtube',n:'YouTube',i:'▶'},{id:'instagram',n:'Instagram',i:'📸'},{id:'facebook',n:'Facebook',i:'👤'},{id:'tiktok',n:'TikTok',i:'🎵'}];
+  document.getElementById('dash-plats').innerHTML=PLATS.map(p=>{const c=connAccs[p.id];return`<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border)">
+    <span style="font-size:15px">${p.i}</span><div style="flex:1"><div style="font-size:12px;font-weight:500">${p.n}</div></div>
+    ${c?`<span style="color:var(--green);font-size:10px">● Connected</span>`:`<button class="btn btn-ghost btn-sm" onclick="go('accounts')">Connect</button>`}</div>`}).join('');
+}
+async function loadMedia(){allMedia=await api('GET','/media');renderGrid('mgrid',allMedia,true);loadStats()}
+async function loadSchedMedia(){if(!allMedia.length)allMedia=await api('GET','/media');renderGrid('sched-mg',allMedia,false)}
+function renderGrid(cid,media,withDel){
+  const g=document.getElementById(cid);
+  if(!media.length){g.innerHTML='<div style="grid-column:1/-1;color:var(--muted);font-size:11px;padding:20px;text-align:center">No media yet</div>';return}
+  g.innerHTML=media.map(m=>{const isV=m.media_type==='video';const src=m.cloudinary_url||('/uploads/'+m.filename);const sz=m.size?(m.size/1024/1024).toFixed(1)+' MB':'';
+    return`<div class="mc${selId===m.id?' sel':''}" onclick="selM('${m.id}')">
+      <div class="mthumb">${isV?`<video src="${src}" muted preload="metadata"></video>`:`<img src="${src}" alt="">`}</div>
+      <span class="mbadge">${isV?'VID':'IMG'}</span>
+      ${withDel?`<button class="mdel" onclick="delM(event,'${m.id}')">✕</button>`:''}
+      <div class="minfo"><div class="mname">${m.original_name}</div><div class="mmeta">${sz}</div></div></div>`;}).join('');
+}
+function selM(id){selId=id;selData=allMedia.find(m=>m.id===id);
+  document.querySelectorAll('.mc').forEach(c=>c.classList.toggle('sel',c.getAttribute('onclick')?.includes(id)));
+  if(selData){document.getElementById('media-pick').style.display='none';document.getElementById('sel-prev').style.display='flex';
+    const src=selData.cloudinary_url||('/uploads/'+selData.filename);const isV=selData.media_type==='video';
+    document.getElementById('sel-th').innerHTML=isV?`<video src="${src}" muted></video>`:`<img src="${src}" alt="">`;
+    document.getElementById('sel-fn').textContent=selData.original_name;
+    document.getElementById('sel-fm').textContent=selData.media_type.toUpperCase()+' · '+(selData.size?(selData.size/1024/1024).toFixed(1)+' MB':'');}}
+function clearSel(){selId=null;selData=null;document.getElementById('media-pick').style.display='block';document.getElementById('sel-prev').style.display='none';loadSchedMedia()}
+async function delM(e,id){e.stopPropagation();if(!confirm('Delete?'))return;await api('DELETE','/media/'+id);allMedia=allMedia.filter(m=>m.id!==id);if(selId===id)clearSel();loadMedia();toast('Deleted','info')}
+
+const dz=document.getElementById('dz'),fin=document.getElementById('fin');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('ov')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('ov'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('ov');[...e.dataTransfer.files].forEach(upload)});
+fin.addEventListener('change',e=>[...e.target.files].forEach(upload));
+function upload(file){const bar=document.getElementById('upbar'),fill=document.getElementById('upfill');bar.style.display='block';
+  const fd=new FormData();fd.append('file',file);const xhr=new XMLHttpRequest();
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)fill.style.width=(e.loaded/e.total*100)+'%'};
+  xhr.onload=()=>{if(xhr.status===200){toast('Uploaded: '+file.name,'success');fill.style.width='100%';setTimeout(()=>{bar.style.display='none';fill.style.width='0%'},1000);loadMedia()}else toast('Upload failed','error')};
+  xhr.open('POST','/api/media/upload');xhr.send(fd);}
+
+function setSched(type,btn){schedType=type;document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  ['dt','rec','q'].forEach(id=>document.getElementById('sc-'+id).style.display='none');
+  document.getElementById('sc-'+{datetime:'dt',recurring:'rec',queue:'q'}[type]).style.display='block';}
+async function submitPost(){
+  if(!selId){toast('Select a media file first','error');return}
+  const plats=[...document.querySelectorAll('.ptog input:checked')].map(i=>i.value);
+  if(!plats.length){toast('Select at least one platform','error');return}
+  const cap=document.getElementById('p-cap').value.trim();if(!cap){toast('Caption required','error');return}
+  const pl={media_id:selId,title:document.getElementById('p-title').value.trim(),caption:cap,hashtags:document.getElementById('p-tags').value.trim(),platforms:plats,schedule_type:schedType};
+  if(schedType==='datetime'){const dt=document.getElementById('p-dt').value;if(!dt){toast('Pick date & time','error');return}pl.scheduled_at=new Date(dt).toISOString()}
+  else if(schedType==='recurring'){const c=document.getElementById('p-cron').value.trim();if(!c){toast('Enter cron expression','error');return}pl.cron_expr=c}
+  const r=await api('POST','/posts',pl);
+  if(r.id){toast('Scheduled! 🚀','success');['p-title','p-cap','p-tags'].forEach(id=>document.getElementById(id).value='');clearSel();loadStats();loadQueue()}
+  else toast('Failed','error');}
+async function loadPosts(){
+  const posts=await api('GET','/posts');const f=document.getElementById('f-st').value;
+  const rows=f?posts.filter(p=>p.status===f):posts;const tb=document.getElementById('posts-body');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No posts found</td></tr>';return}
+  tb.innerHTML=rows.map(p=>{const plats=typeof p.platforms==='string'?JSON.parse(p.platforms):p.platforms||[];
+    const pills=plats.map(pl=>`<span class="ppill pp-${pl}">${pl.slice(0,2).toUpperCase()}</span>`).join('');
+    const sched=(p.scheduled_at||'').slice(0,16)||p.schedule_type;
+    return`<tr><td><div style="display:flex;align-items:center;gap:7px"><span>${p.media_type==='video'?'🎬':'🖼'}</span>
+      <span style="font-size:10px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.original_name}</span></div></td>
+      <td style="color:var(--muted);max-width:150px;font-size:11px">${(p.caption||'').slice(0,40)}${p.caption?.length>40?'...':''}</td>
+      <td>${pills}</td><td style="font-size:10px;color:var(--muted)">${sched}</td>
+      <td><span class="spill sp-${p.status}">${p.status}</span></td>
+      <td><div style="display:flex;gap:5px">
+        ${p.status==='pending'?`<button class="btn btn-teal btn-sm" onclick="pubNow('${p.id}')">▶</button>`:''}
+        <button class="btn btn-rose btn-sm" onclick="delPost('${p.id}')">✕</button></div></td></tr>`;}).join('');}
+async function pubNow(id){await api('POST','/posts/'+id+'/publish');toast('Publishing…','info');setTimeout(loadPosts,2000)}
+async function delPost(id){if(!confirm('Delete?'))return;await api('DELETE','/posts/'+id);toast('Deleted','info');loadPosts();loadStats()}
+async function loadQueue(){
+  const posts=await api('GET','/posts');const q=posts.filter(p=>p.schedule_type==='queue'&&p.status==='pending');
+  const el=document.getElementById('q-list');
+  if(!q.length){el.innerHTML='<div style="color:var(--muted);font-size:11px;padding:10px 0;text-align:center">Queue empty</div>';return}
+  el.innerHTML=q.map((p,i)=>{const plats=typeof p.platforms==='string'?JSON.parse(p.platforms):p.platforms||[];
+    return`<div class="qi"><div class="qn">${i+1}</div><span style="font-size:13px">${p.media_type==='video'?'🎬':'🖼'}</span>
+      <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.original_name}</div>
+      <div>${plats.map(pl=>`<span class="ppill pp-${pl}">${pl.slice(0,2).toUpperCase()}</span>`).join('')}</div></div>
+      <button class="btn btn-rose btn-sm" onclick="delPost('${p.id}')">✕</button></div>`;}).join('');}
+async function runQueue(){const r=await api('POST','/posts/queue/run');toast(`▶ Running ${r.started} post(s)`,'success');setTimeout(()=>{loadQueue();loadPosts();loadStats()},2000)}
+const ADEFS={
+  youtube:{n:'YouTube',i:'▶',sub:'OAuth2 token from Google Cloud Console → YouTube Data API v3.',fields:[{id:'token',l:'OAuth2 Token',t:'password',ph:'ya29.xxx'},{id:'display_name',l:'Channel Name',t:'text',ph:'My Channel'}]},
+  instagram:{n:'Instagram',i:'📸',sub:'Business/Creator account + Meta Graph API token.',fields:[{id:'token',l:'Access Token',t:'password',ph:'EAAxx...'},{id:'ig_user_id',l:'Instagram User ID',t:'text',ph:'123456789'},{id:'display_name',l:'Username',t:'text',ph:'@handle'}]},
+  facebook:{n:'Facebook',i:'👤',sub:'Facebook Page + Page Access Token.',fields:[{id:'page_token',l:'Page Access Token',t:'password',ph:'EAAxx...'},{id:'page_id',l:'Page ID',t:'text',ph:'1234567'},{id:'display_name',l:'Page Name',t:'text',ph:'My Page'}]},
+  tiktok:{n:'TikTok',i:'🎵',sub:'TikTok Developer account + Content Posting API.',fields:[{id:'token',l:'Access Token',t:'password',ph:'act.xxx'},{id:'display_name',l:'@Username',t:'text',ph:'@handle'}]}};
+async function loadAccounts(){
+  const accs=await api('GET','/accounts');connAccs={};accs.forEach(a=>connAccs[a.platform]=a);
+  document.getElementById('acc-grid').innerHTML=Object.entries(ADEFS).map(([pid,pd])=>{const c=connAccs[pid];
+    return`<div class="acc-card${c?' connected':''}"><div class="acc-head"><div class="acc-logo">${pd.i}</div>
+      <div><div class="acc-name">${pd.n}</div><div class="acc-st${c?' on':''}">${c?'● Connected — '+(c.display_name||''):'Not connected'}</div></div></div>
+      <div style="display:flex;gap:7px"><button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="openAcc('${pid}')">${c?'✏ Edit':'+ Connect'}</button>
+      ${c?`<button class="btn btn-rose btn-sm" onclick="discAcc('${pid}')">✕</button>`:''}</div></div>`;}).join('');}
+function openAcc(pid){const pd=ADEFS[pid];const ex=connAccs[pid]||{};let extra={};try{extra=JSON.parse(ex.extra||'{}')}catch(e){}
+  document.getElementById('m-h').textContent='Connect '+pd.n;document.getElementById('m-sub').textContent=pd.sub;
+  document.getElementById('m-body').innerHTML=`<div style="display:flex;flex-direction:column;gap:11px">
+    ${pd.fields.map(f=>{const v=f.id==='token'?(ex.token||''):f.id==='display_name'?(ex.display_name||''):(extra[f.id]||'');
+      return`<div class="fg"><label class="fl">${f.l}</label><input class="fi" id="mf-${f.id}" type="${f.t}" placeholder="${f.ph}" value="${v}"></div>`}).join('')}
+    <button class="btn btn-v" style="justify-content:center;padding:11px" onclick="saveAcc('${pid}')">Save & Connect</button></div>`;
+  document.getElementById('acc-modal').classList.add('open');}
+async function saveAcc(pid){const pd=ADEFS[pid];const payload={platform:pid};const extra={};
+  pd.fields.forEach(f=>{const v=document.getElementById('mf-'+f.id).value.trim();
+    if(f.id==='token')payload.token=v;else if(f.id==='display_name')payload.display_name=v;else extra[f.id]=v});
+  payload.extra=extra;await api('POST','/accounts',payload);closeModal();toast(pd.n+' connected!','success');loadAccounts();}
+async function discAcc(pid){if(!confirm('Disconnect '+ADEFS[pid].n+'?'))return;await api('DELETE','/accounts/'+pid);toast('Disconnected','info');loadAccounts()}
+function closeModal(){document.getElementById('acc-modal').classList.remove('open')}
+document.getElementById('acc-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+async function refreshAll(){await loadStats();toast('Refreshed','info')}
+loadDash();setInterval(loadStats,30000);
+</script>
+</body>
+</html>
